@@ -1,0 +1,17 @@
+<span class="avatar avatar--{{size}} {{avatar.colorClass}}">
+  {{#if avatar.hasPhoto}}
+    <span class="avatar__initials" aria-hidden="true">{{avatar.initials}}</span>
+    <img
+      class="avatar__image"
+      src="/contacts/{{id}}/avatar?v={{avatar.version}}"
+      alt="Foto de {{display_name}}"
+      data-avatar-image
+    >
+  {{else}}
+    <span
+      class="avatar__initials"
+      role="img"
+      aria-label="Iniciales de {{display_name}}: {{avatar.initials}}"
+    >{{avatar.initials}}</span>
+  {{/if}}
+</span>

@@ -31,11 +31,13 @@
 
 <p>
   <label>Identificación: <input name="identification" value="{{values.identification}}" inputmode="numeric" maxlength="13"></label>
+  {{#if identificationOptional}}<br><small>La identificación puede completarse posteriormente.</small>{{/if}}
   {{#if errors.identification}}<br><small style="color:red">{{errors.identification}}</small>{{/if}}
 </p>
 
 <p><label>Teléfono: <input name="phone" value="{{values.phone}}"></label></p>
 <p><label>Email: <input name="email" type="email" value="{{values.email}}"></label></p>
+<p><label>Dirección: <input name="address" value="{{values.address}}"></label></p>
 
 <p><button type="submit">Guardar</button></p>
 

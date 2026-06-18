@@ -1,0 +1,54 @@
+<p>
+  Archivo: <strong>{{result.filename}}</strong><br>
+  Formato detectado: <strong>{{result.formatLabel}}</strong>
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Filas leídas</th>
+      <th>Importados</th>
+      <th>Duplicados</th>
+      <th>Conflictos</th>
+      <th>Inválidos</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>{{result.totalRows}}</td>
+      <td>{{result.imported}}</td>
+      <td>{{result.duplicates}}</td>
+      <td>{{result.conflicts}}</td>
+      <td>{{result.invalid}}</td>
+    </tr>
+  </tbody>
+</table>
+
+{{#if result.incidents.length}}
+  <h2>Filas omitidas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fila</th>
+        <th>Contacto</th>
+        <th>Categoría</th>
+        <th>Motivo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each result.incidents}}
+        <tr>
+          <td>{{line}}</td>
+          <td>{{name}}</td>
+          <td>{{category}}</td>
+          <td>{{reason}}</td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+{{/if}}
+
+<p>
+  <a href="/">Ver directorio</a> |
+  <a href="/contacts/import">Importar otro archivo</a>
+</p>

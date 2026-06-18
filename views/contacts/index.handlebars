@@ -1,23 +1,24 @@
-<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-
-<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+<div class="toolbar">
+  <form action="/" method="GET" class="search-form" data-contact-search>
   <input
     type="search"
     name="q"
     placeholder="Buscar contacto…"
     autocomplete="off"
-    style="flex:1; max-width:400px;"
-    hx-get="/contacts/search"
-    hx-trigger="input changed delay:300ms, search"
-    hx-target="#contacts-body"
-    hx-swap="innerHTML"
+    value="{{q}}"
+    aria-label="Buscar contacto"
   >
+  <button type="submit">Buscar</button>
+  </form>
   <a href="/contacts/new">+ Añadir contacto</a>
+  <a href="/contacts/import">Importar contactos</a>
 </div>
 
-<table>
+<div class="table-container">
+<table class="contacts-table">
   <thead>
     <tr>
+      <th><span class="visually-hidden">Avatar</span></th>
       <th>Tipo</th>
       <th>Nombre</th>
       <th>Identificación</th>
@@ -30,3 +31,4 @@
     {{> contact-rows}}
   </tbody>
 </table>
+</div>

@@ -1,0 +1,45 @@
+{{#if error}}
+  <p role="alert" style="color:red"><strong>{{error}}</strong></p>
+{{/if}}
+
+<p>
+  Cargue el archivo <code>contactos.csv</code> del ejercicio o un archivo
+  exportado desde Google Contacts en formato Google CSV.
+</p>
+
+<form method="POST" action="/contacts/import" enctype="multipart/form-data">
+  <p>
+    <label>
+      Archivo CSV:
+      <input
+        type="file"
+        name="contacts_file"
+        accept=".csv,text/csv"
+        required
+      >
+    </label>
+  </p>
+  <p><small>Tamaño máximo: 2 MB. Máximo: 5000 contactos.</small></p>
+  <p><button type="submit">Importar contactos</button></p>
+</form>
+
+<h2>Importar desde Google Contacts</h2>
+<ol>
+  <li>Abra Google Contacts y seleccione los contactos.</li>
+  <li>Elija <strong>Exportar</strong>.</li>
+  <li>Seleccione <strong>Google CSV</strong>.</li>
+  <li>Cargue aquí el archivo descargado.</li>
+</ol>
+
+<p>
+  <a href="https://support.google.com/contacts/answer/7199294?hl=es">
+    Ayuda oficial para exportar contactos de Google
+  </a>
+</p>
+
+<p>
+  Los contactos importados sin cédula o RUC quedarán con identificación
+  pendiente. No se inventarán números de identificación.
+</p>
+
+<a href="/">← Volver al directorio</a>

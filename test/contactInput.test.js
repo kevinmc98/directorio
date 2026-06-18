@@ -213,3 +213,44 @@ test('opcionales vacíos se convierten a null', () => {
   assert.equal(result.data.phone, null);
   assert.equal(result.data.email, null);
 });
+
+test('dirección se normaliza y se conserva', () => {
+  const result = validateContactInput({
+    contact_type: 'person',
+    first_names: 'Juan',
+    last_names: 'Pérez',
+    identification: '1712345675',
+    address: '  Av. Amazonas N34-120  ',
+  });
+
+  assert.equal(result.valid, true);
+  assert.equal(result.data.address, 'Av. Amazonas N34-120');
+});
+
+test('identificación puede quedar pendiente solo cuando se autoriza explícitamente', () => {
+  const result = validateContactInput({
+    contact_type: 'person',
+    first_names: 'Juan',
+    last_names: 'Pérez',
+    identification: '',
+  }, {
+    allowMissingIdentification: true,
+  });
+
+  assert.equal(result.valid, true);
+  assert.equal(result.data.identification, null);
+});
+
+test('identificación presente se valida aunque pueda quedar pendiente', () => {
+  const result = validateContactInput({
+    contact_type: 'person',
+    first_names: 'Juan',
+    last_names: 'Pérez',
+    identification: '0000000000',
+  }, {
+    allowMissingIdentification: true,
+  });
+
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.identification);
+});

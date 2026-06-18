@@ -1,7 +1,8 @@
 const { validateCedula, classifyRuc } = require('./ecuadorianIdentification');
 
-function validateContactInput(body) {
+function validateContactInput(body, options = {}) {
   const errors = {};
+  const { allowMissingIdentification = false } = options;
 
   const contactType = (body.contact_type || '').trim();
   const firstName = (body.first_names || '').trim();
@@ -10,6 +11,7 @@ function validateContactInput(body) {
   const identification = (body.identification || '').trim();
   const phone = (body.phone || '').trim() || null;
   const email = (body.email || '').trim() || null;
+  const address = (body.address || '').trim() || null;
 
   if (contactType !== 'person' && contactType !== 'company') {
     errors.contact_type = 'Seleccione un tipo de contacto válido.';
@@ -30,18 +32,22 @@ function validateContactInput(body) {
     }
   }
 
-  if (!identification) {
+  if (!identification && !allowMissingIdentification) {
     errors.identification = 'Ingrese la identificación.';
   } else if (contactType === 'person') {
-    const isCedula = validateCedula(identification);
-    const rucType = classifyRuc(identification);
-    if (!isCedula && rucType !== 'natural') {
-      errors.identification = 'Ingrese una cédula válida o RUC de persona natural.';
+    if (identification) {
+      const isCedula = validateCedula(identification);
+      const rucType = classifyRuc(identification);
+      if (!isCedula && rucType !== 'natural') {
+        errors.identification = 'Ingrese una cédula válida o RUC de persona natural.';
+      }
     }
   } else if (contactType === 'company') {
-    const rucType = classifyRuc(identification);
-    if (rucType !== 'private_company' && rucType !== 'public_entity') {
-      errors.identification = 'Ingrese un RUC de empresa válido.';
+    if (identification) {
+      const rucType = classifyRuc(identification);
+      if (rucType !== 'private_company' && rucType !== 'public_entity') {
+        errors.identification = 'Ingrese un RUC de empresa válido.';
+      }
     }
   }
 
@@ -53,6 +59,7 @@ function validateContactInput(body) {
     identification: identification || null,
     phone,
     email,
+    address,
   };
 
   const valid = Object.keys(errors).length === 0;

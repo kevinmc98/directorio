@@ -1,4 +1,11 @@
-<p>Tipo: {{contactTypeLabel contact.contact_type}}</p>
+<section class="contact-heading">
+  {{> contact-avatar contact size="large"}}
+  <div>
+    <p class="contact-heading__name">{{contact.display_name}}</p>
+    <p class="contact-heading__type">{{contactTypeLabel contact.contact_type}}</p>
+  </div>
+</section>
+
 {{#if (eq contact.contact_type "person")}}
 <p>Nombres: {{defaultValue contact.first_names}}</p>
 <p>Apellidos: {{defaultValue contact.last_names}}</p>
@@ -6,9 +13,32 @@
 {{#if (eq contact.contact_type "company")}}
 <p>Razón social: {{defaultValue contact.company_name}}</p>
 {{/if}}
-<p>Identificación: {{defaultValue contact.identification}}</p>
+<p>Identificación: {{identificationValue contact.identification}}</p>
 <p>Teléfono: {{defaultValue contact.phone}}</p>
 <p>Email: {{defaultValue contact.email}}</p>
+<p>Dirección: {{defaultValue contact.address}}</p>
 
-<a href="/contacts/{{contact.id}}/edit">Editar</a> |
-<a href="/">← Volver</a>
+<section class="avatar-actions" aria-labelledby="avatar-title">
+  <h2 id="avatar-title">Foto del contacto</h2>
+  <form method="POST" action="/contacts/{{contact.id}}/avatar" enctype="multipart/form-data">
+    <label for="avatar">PNG, JPEG o WebP; máximo 2 MiB.</label>
+    <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" required>
+    {{#if avatarError}}
+      <p class="field-error" role="alert">{{avatarError}}</p>
+    {{/if}}
+    <button type="submit">
+      {{#if contact.avatar.hasPhoto}}Reemplazar foto{{else}}Subir foto{{/if}}
+    </button>
+  </form>
+
+  {{#if contact.avatar.hasPhoto}}
+    <form method="POST" action="/contacts/{{contact.id}}/avatar/delete">
+      <button type="submit" class="button-secondary">Eliminar foto</button>
+    </form>
+  {{/if}}
+</section>
+
+<nav class="page-actions" aria-label="Acciones del contacto">
+  <a href="/contacts/{{contact.id}}/edit">Editar</a>
+  <a href="/">← Volver</a>
+</nav>
