@@ -39,6 +39,12 @@
 <p><label>Email: <input name="email" type="email" value="{{values.email}}"></label></p>
 <p><label>Dirección: <input name="address" value="{{values.address}}"></label></p>
 
+<p>
+  <label>Foto (opcional): <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <br><small>PNG, JPEG o WebP; máximo 2 MiB.</small>
+  {{#if errors.avatar}}<br><small style="color:red">{{errors.avatar}}</small>{{/if}}
+</p>
+
 <p><button type="submit">Guardar</button></p>
 
 <script>

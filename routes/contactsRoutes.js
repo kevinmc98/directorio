@@ -35,13 +35,13 @@ function createContactsRoutes(contactsController) {
   router.post('/contacts/import', uploadCsv, contactsController.importContacts);
   router.get('/contacts/new', contactsController.new);
   router.get('/contacts/search', contactsController.search);
-  router.post('/contacts', contactsController.create);
+  router.post('/contacts', avatarUpload, contactsController.create);
   router.get('/contacts/:id/avatar', contactsController.avatar);
   router.post('/contacts/:id/avatar', avatarUpload, contactsController.uploadAvatar);
   router.post('/contacts/:id/avatar/delete', contactsController.deleteAvatar);
   router.get('/contacts/:id', contactsController.show);
   router.get('/contacts/:id/edit', contactsController.edit);
-  router.post('/contacts/:id/edit', contactsController.update);
+  router.post('/contacts/:id/edit', avatarUpload, contactsController.update);
 
   return router;
 }

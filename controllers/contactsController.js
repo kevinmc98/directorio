@@ -98,6 +98,16 @@ function createContactsController({ contactsRepository, contactImportService }) 
     },
 
     create(req, res) {
+      if (req.avatarUploadError) {
+        const { valid, data, errors } = validateContactInput(req.body);
+        errors.avatar = req.avatarUploadError;
+        return res.status(422).render('contacts/new', {
+          title: 'Añadir contacto',
+          values: valid ? data : req.body,
+          errors,
+        });
+      }
+
       const { valid, data, errors } = validateContactInput(req.body);
 
       if (!valid) {
@@ -108,7 +118,24 @@ function createContactsController({ contactsRepository, contactImportService }) 
         });
       }
 
-      contactsRepository.createContact(data);
+      const contactId = contactsRepository.createContact(data);
+
+      if (req.file) {
+        try {
+          const avatar = validateAvatarImage(req.file);
+          contactsRepository.updateContactAvatar(contactId, avatar);
+        } catch (error) {
+          if (error instanceof AvatarValidationError) {
+            return res.status(422).render('contacts/new', {
+              title: 'Añadir contacto',
+              values: data,
+              errors: { avatar: error.message },
+            });
+          }
+          throw error;
+        }
+      }
+
       return res.redirect('/');
     },
 
@@ -154,6 +181,20 @@ function createContactsController({ contactsRepository, contactImportService }) 
         return renderNotFound(res);
       }
 
+      if (req.avatarUploadError) {
+        const { valid, data, errors } = validateContactInput(req.body, {
+          allowMissingIdentification: !contact.identification,
+        });
+        errors.avatar = req.avatarUploadError;
+        return res.status(422).render('contacts/edit', {
+          title: 'Editar contacto',
+          contact,
+          values: valid ? data : req.body,
+          errors,
+          identificationOptional: !contact.identification,
+        });
+      }
+
       const { valid, data, errors } = validateContactInput(req.body, {
         allowMissingIdentification: !contact.identification,
       });
@@ -169,6 +210,25 @@ function createContactsController({ contactsRepository, contactImportService }) 
       }
 
       contactsRepository.updateContact(req.params.id, data);
+
+      if (req.file) {
+        try {
+          const avatar = validateAvatarImage(req.file);
+          contactsRepository.updateContactAvatar(req.params.id, avatar);
+        } catch (error) {
+          if (error instanceof AvatarValidationError) {
+            return res.status(422).render('contacts/edit', {
+              title: 'Editar contacto',
+              contact,
+              values: data,
+              errors: { avatar: error.message },
+              identificationOptional: !contact.identification,
+            });
+          }
+          throw error;
+        }
+      }
+
       return res.redirect(`/contacts/${req.params.id}`);
     },
 
