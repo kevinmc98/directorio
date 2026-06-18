@@ -1,3 +1,5 @@
+const { validateContactInput } = require('../validation/contactInput');
+
 function createContactsController({ contactsRepository }) {
   return {
     index(req, res) {
@@ -14,12 +16,26 @@ function createContactsController({ contactsRepository }) {
     },
 
     new(req, res) {
-      res.render('contacts/new', { title: 'Añadir contacto' });
+      res.render('contacts/new', {
+        title: 'Añadir contacto',
+        values: {},
+        errors: {},
+      });
     },
 
     create(req, res) {
-      contactsRepository.createContact(req.body);
-      res.redirect('/');
+      const { valid, data, errors } = validateContactInput(req.body);
+
+      if (!valid) {
+        return res.status(422).render('contacts/new', {
+          title: 'Añadir contacto',
+          values: data,
+          errors,
+        });
+      }
+
+      contactsRepository.createContact(data);
+      return res.redirect('/');
     },
 
     show(req, res) {
@@ -32,7 +48,7 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      return res.render('contacts/show', { title: contact.name, contact });
+      return res.render('contacts/show', { title: contact.display_name, contact });
     },
 
     edit(req, res) {
@@ -45,12 +61,45 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      return res.render('contacts/edit', { title: 'Editar contacto', contact });
+      return res.render('contacts/edit', {
+        title: 'Editar contacto',
+        contact,
+        values: {
+          contact_type: contact.contact_type,
+          first_names: contact.first_names,
+          last_names: contact.last_names,
+          company_name: contact.company_name,
+          identification: contact.identification,
+          phone: contact.phone,
+          email: contact.email,
+        },
+        errors: {},
+      });
     },
 
     update(req, res) {
-      contactsRepository.updateContact(req.params.id, req.body);
-      res.redirect(`/contacts/${req.params.id}`);
+      const contact = contactsRepository.findContactById(req.params.id);
+
+      if (!contact) {
+        return res.status(404).render('error', {
+          title: 'Contacto no encontrado',
+          message: 'Contacto no encontrado',
+        });
+      }
+
+      const { valid, data, errors } = validateContactInput(req.body);
+
+      if (!valid) {
+        return res.status(422).render('contacts/edit', {
+          title: 'Editar contacto',
+          contact,
+          values: data,
+          errors,
+        });
+      }
+
+      contactsRepository.updateContact(req.params.id, data);
+      return res.redirect(`/contacts/${req.params.id}`);
     },
   };
 }

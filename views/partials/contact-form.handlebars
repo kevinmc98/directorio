@@ -1,0 +1,47 @@
+<p>
+  <label>Tipo de contacto:
+    <select name="contact_type" required onchange="toggleContactType(this.value)">
+      <option value="">— Seleccione —</option>
+      <option value="person" {{#if (eq values.contact_type "person")}}selected{{/if}}>Persona</option>
+      <option value="company" {{#if (eq values.contact_type "company")}}selected{{/if}}>Empresa</option>
+    </select>
+  </label>
+  {{#if errors.contact_type}}<br><small style="color:red">{{errors.contact_type}}</small>{{/if}}
+</p>
+
+<fieldset id="person-fields" style="{{#unless (eq values.contact_type "person")}}display:none;{{/unless}}">
+  <legend>Datos de persona</legend>
+  <p>
+    <label>Nombres: <input name="first_names" value="{{values.first_names}}"></label>
+    {{#if errors.first_names}}<br><small style="color:red">{{errors.first_names}}</small>{{/if}}
+  </p>
+  <p>
+    <label>Apellidos: <input name="last_names" value="{{values.last_names}}"></label>
+    {{#if errors.last_names}}<br><small style="color:red">{{errors.last_names}}</small>{{/if}}
+  </p>
+</fieldset>
+
+<fieldset id="company-fields" style="{{#unless (eq values.contact_type "company")}}display:none;{{/unless}}">
+  <legend>Datos de empresa</legend>
+  <p>
+    <label>Razón social: <input name="company_name" value="{{values.company_name}}"></label>
+    {{#if errors.company_name}}<br><small style="color:red">{{errors.company_name}}</small>{{/if}}
+  </p>
+</fieldset>
+
+<p>
+  <label>Identificación: <input name="identification" value="{{values.identification}}" inputmode="numeric" maxlength="13"></label>
+  {{#if errors.identification}}<br><small style="color:red">{{errors.identification}}</small>{{/if}}
+</p>
+
+<p><label>Teléfono: <input name="phone" value="{{values.phone}}"></label></p>
+<p><label>Email: <input name="email" type="email" value="{{values.email}}"></label></p>
+
+<p><button type="submit">Guardar</button></p>
+
+<script>
+function toggleContactType(type) {
+  document.getElementById('person-fields').style.display = type === 'person' ? '' : 'none';
+  document.getElementById('company-fields').style.display = type === 'company' ? '' : 'none';
+}
+</script>
